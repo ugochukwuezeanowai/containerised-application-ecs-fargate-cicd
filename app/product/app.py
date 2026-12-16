@@ -63,7 +63,7 @@ def clean(row):
 @app.get("/product/health")
 def health():
     # Used by the load balancer. Does not touch the database on purpose.
-    return jsonify(status="ok", service="product")
+    return jsonify(status="ok", service="product", version="2")
 
 
 @app.get("/product/health/db")
