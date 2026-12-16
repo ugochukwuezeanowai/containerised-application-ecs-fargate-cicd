@@ -14,10 +14,23 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         service: [product, cart]
     steps:
       - uses: actions/checkout@v4
+      - name: Debug what GitHub sends to AWS
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, urllib.request
+          req = urllib.request.Request(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com", headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          t = json.load(urllib.request.urlopen(req))["value"].split(".")[1]
+          t += "=" * (-len(t) % 4)
+          c = json.loads(base64.urlsafe_b64decode(t))
+          print("SUB:", c["sub"])
+          print("AUD:", c["aud"])
+          PY
+          printf 'ROLE: [%s]\n' "${{ secrets.AWS_ROLE_ARN }}" | sed -E 's/[0-9]{12}/ACCOUNT/'
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
