@@ -3,6 +3,15 @@ import pymysql
 from flask import Flask, jsonify
 
 app = Flask(__name__)
+
+
+@app.after_request
+def add_cors_headers(response):
+    # Lets the static front end (a different origin on S3) call this API from the browser.
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return response
 _ready = False
 
 SEED = [
