@@ -41,3 +41,13 @@ Account IDs are blacked out or cropped.
 - `phase-3-cicd/04-pipeline-run-6-green.png`: GitHub Actions run #6: both services built and deployed, total 3m 56s.
 - `phase-3-cicd/05-service-revision-3.png`: shop-product on task definition revision 3 after a pipeline deploy: 2 running, deployment Success.
 - `phase-3-cicd/06-live-switch-all-200.png`: Health check polled once per second during a rollout: every response 200, then version 2 appears.
+
+## Phase 4: Terraform
+
+- `phase-4-terraform/01-shop-frontend.png`: The S3 front end: products read from RDS through the product service, and a cart item stored in DynamoDB through the cart service.
+- `phase-4-terraform/02-product-api.png`: GET /product through the Terraform-built load balancer returns the 4 products.
+- `phase-4-terraform/03-pipeline-run-7.png`: GitHub Actions run #7 on the Terraform-built stack: both services deployed, total 3m 58s.
+- `phase-4-terraform/04-terraform-no-changes.png`: `terraform plan` after an apply was cut off by a lost connection: No changes, the infrastructure matches the code.
+- `phase-4-terraform/05-resource-count-79.png`: `terraform state list` without data sources: 79 resources.
+- `phase-4-terraform/06-destroy-complete.png`: `terraform destroy`: 79 destroyed in 4m 52s.
+
