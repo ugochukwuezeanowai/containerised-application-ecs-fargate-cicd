@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anycompany shop</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid #ddd; }
+  button { padding: .35rem .8rem; cursor: pointer; }
+  #cart li { margin: .2rem 0; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>Anycompany shop</h1>
+<small>Static page on S3. Products come from the product service (RDS MySQL), the cart from the cart service (DynamoDB).</small>
+<h2>Products</h2>
+<div id="products">Loading...</div>
+<h2>Your cart</h2>
+<ul id="cart"></ul>
+<script>
+const API = "${api}";
+const CART = "demo";
+async function loadProducts() {
+  const r = await fetch(API + "/product");
+  const items = await r.json();
+  document.getElementById("products").innerHTML = items.map(p =>
+    '<div class="row"><span>' + p.name + ' - $' + p.price.toFixed(2) + '</span>' +
+    '<button onclick="add(' + p.id + ')">Add to cart</button></div>').join("");
+}
+async function add(id) {
+  await fetch(API + "/cart/" + CART, {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({productId: String(id), quantity: 1})
+  });
+  loadCart();
+}
+async function loadCart() {
+  const r = await fetch(API + "/cart/" + CART);
+  const c = await r.json();
+  document.getElementById("cart").innerHTML = c.items.length
+    ? c.items.map(i => "<li>Product " + i.productId + " x " + i.quantity + "</li>").join("")
+    : "<li>Empty</li>";
+}
+loadProducts().then(loadCart).catch(e => { document.getElementById("products").textContent = "Could not reach the API: " + e; });
+</script>
+</body>
+</html>
