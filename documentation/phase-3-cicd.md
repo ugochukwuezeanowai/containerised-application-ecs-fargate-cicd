@@ -53,6 +53,16 @@ Commit time was recorded to the minute, so the push-to-live figure is "about 2 m
 
 The first two runs failed at the credentials step with "Not authorized to perform sts:AssumeRoleWithWebIdentity", even though the trust policy looked right. A temporary debug step printed the identity GitHub actually sends. It now includes permanent numeric IDs for the owner and the repository (`owner@123/repo@456`), which the standard trust condition does not match. Allowing the numeric IDs with wildcards, while still pinning the owner name, repository name and branch, fixed it. The debug step was then removed.
 
+## Screenshots
+
+![GitHub Actions run: both services deployed, 3m 56s](../screenshots/phase-3-cicd/04-pipeline-run-6-green.png)
+
+![The only repository secret is the role ARN](../screenshots/phase-3-cicd/03-github-secret.png)
+
+![The deploy role GitHub Actions assumes](../screenshots/phase-3-cicd/02-deploy-role.png)
+
+![Health check once per second during a rollout: every response 200, then version 2](../screenshots/phase-3-cicd/06-live-switch-all-200.png)
+
 ## What this phase does not cover
 
 Automatic rollback on a failed deployment (a failed run leaves the old tasks serving, but rollback was not tested), pull request previews, automated tests before deploy, and image vulnerability gates.
