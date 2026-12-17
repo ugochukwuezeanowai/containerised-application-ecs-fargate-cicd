@@ -68,6 +68,34 @@ Every number below was measured on the running system. Times are read to the min
 
 Details and how each number was measured: [Phase 2](documentation/phase-2-build.md) and [Phase 3](documentation/phase-3-cicd.md).
 
+## Trade-offs
+
+| Decision | Why | What it costs |
+|---|---|---|
+| One NAT gateway per Availability Zone (2 in total) | Tasks in each AZ keep their outbound access if the other AZ fails | The two NAT gateways are the largest cost line |
+| Single-AZ RDS database | Lower cost and simpler to run | If that AZ fails, the product data is offline until it recovers |
+| HTTP only, no domain or certificate | Keeps the focus on containers and delivery | Traffic is not encrypted in transit |
+| Fargate, not EC2 | No servers to patch or size | Pay per task while it runs |
+| Cloud Map for service-to-service calls, not an internal load balancer | No second load balancer to pay for | A small monthly fee for the private DNS zone it creates ($0.50) |
+| GitHub Actions signs in with an OIDC role, not access keys | No long-lived secret to leak or rotate | More to set up, and a real debugging session (see Phase 3) |
+| Auto scaling: minimum 2, maximum 4 tasks, CPU target 50% | Minimum 2 keeps both AZs covered; the maximum caps the bill | Scale-in is slow: about 22 minutes to return to 2 tasks |
+
+## What it costs to run
+
+Measured in Cost Explorer for one full day with everything running (Dec 16, UTC, usage cost at normal prices): **$4.75, about $0.20 per hour.** Left on 24/7 that is about $145 a month, calculated from the measured day.
+
+| Item | Cost for the day |
+|---|---|
+| NAT gateways and their data (EC2-Other) | $1.96 |
+| Fargate tasks (ECS) | $1.04 |
+| Route 53 private zone from Cloud Map (monthly fee, charged once) | $0.50 |
+| Load balancer | $0.47 |
+| RDS | $0.39 |
+| VPC | $0.38 |
+| Everything else | $0.01 |
+
+Because the system is built to be created and destroyed, it only costs money while it is up. Full breakdown in [Phase 2](documentation/phase-2-build.md).
+
 ## Screenshots
 
 ![Pipeline run: both services deployed in 3m 56s](screenshots/phase-3-cicd/04-pipeline-run-6-green.png)
