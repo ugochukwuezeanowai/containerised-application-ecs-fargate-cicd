@@ -1,6 +1,6 @@
 # Containerised Application on AWS (ECS Fargate + GitHub Actions)
 
-**Result:** a push to `main` reaches live traffic in about 2 minutes with 0 failed requests and 0 AWS keys stored in GitHub; a stopped task is replaced in about 2 minutes with 0 failed requests; the shop scales from 2 to 4 tasks in about 7 minutes under load; the whole system is 79 Terraform resources that destroy in 4 min 52 s and costs about $0.20 per hour to run.
+**Result:** a push to `main` reaches live traffic in about 2 minutes with 0 failed requests and 0 AWS keys stored in GitHub; a stopped task is replaced in about 2 minutes with 0 failed requests; the shop scales from 2 to 4 tasks in about 7 minutes under load; the whole system is 79 Terraform resources that destroy in 4 min 52 s and costs about $0.22 per hour to run.
 
 A small online shop made of two containerised microservices on Amazon ECS Fargate, with an automated CI/CD pipeline. I designed it, built it by hand in the console, automated deployment with GitHub Actions, then rebuilt it as code with Terraform.
 
@@ -67,7 +67,7 @@ Every number below was measured on the running system. Times are read to the min
 | Self-healing after a task was stopped by hand | about 2 minutes, 0 failed requests |
 | Scale-out, 2 to 4 tasks under load | about 7 minutes after load started (alarm after 6 minutes) |
 | Scale-in, back to 2 tasks after the load stopped | about 22 minutes |
-| Running cost, full day (usage cost at normal prices) | $4.75, about $0.20 per hour |
+| Running cost, full day (usage cost at normal prices) | $5.87, about $0.22 per hour |
 | Resources managed by Terraform | 79 |
 | `terraform destroy`, all 79 resources | 4 min 52 s |
 | Pipeline run on the Terraform-built stack | 3 min 58 s |
@@ -90,16 +90,16 @@ Details and how each number was measured: [Phase 2](documentation/phase-2-build.
 
 ## What it costs to run
 
-Measured in Cost Explorer for one full day with everything running (Dec 16, UTC, usage cost at normal prices): **$4.75, about $0.20 per hour.** Left on 24/7 that is about $145 a month, calculated from the measured day.
+Measured in Cost Explorer for one full day with everything running (Dec 16, UTC, usage cost at normal prices): **$5.87, about $0.22 per hour.** The $0.50 Route 53 line is a monthly fee charged once, so it is left out of the hourly figure ($5.37 over 24 hours). Left on 24/7 that is about $165 a month, calculated from the measured day. Cost Explorer revises recent days, so this is the figure as read on Dec 18.
 
 | Item | Cost for the day |
 |---|---|
-| NAT gateways and their data (EC2-Other) | $1.96 |
-| Fargate tasks (ECS) | $1.04 |
+| NAT gateways and their data (EC2-Other) | $2.46 |
+| Fargate tasks (ECS) | $1.31 |
 | Route 53 private zone from Cloud Map (monthly fee, charged once) | $0.50 |
-| Load balancer | $0.47 |
-| RDS | $0.39 |
-| VPC | $0.38 |
+| Load balancer | $0.59 |
+| RDS | $0.51 |
+| VPC | $0.48 |
 | Everything else | $0.01 |
 
 Because the system is built to be created and destroyed, it only costs money while it is up. Full breakdown in [Phase 2](documentation/phase-2-build.md).
