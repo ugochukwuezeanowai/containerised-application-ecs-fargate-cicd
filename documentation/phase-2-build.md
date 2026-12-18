@@ -1,6 +1,6 @@
 # Phase 2: Build the containerised shop by hand
 
-**Result:** Two containerised services (product and cart) run on ECS Fargate across two Availability Zones behind one load balancer. Measured on the running system: product deployment 1 min 57 s, cart deployment 1 min 21 s, self-healing after a stopped task about 2 minutes with 0 failed requests, scale-out from 2 to 4 tasks about 7 minutes after load started, and scale-in back to 2 tasks about 22 minutes after the load stopped. Running cost for the whole system: about $0.20 per hour.
+**Result:** Two containerised services (product and cart) run on ECS Fargate across two Availability Zones behind one load balancer. Measured on the running system: product deployment 1 min 57 s, cart deployment 1 min 21 s, self-healing after a stopped task about 2 minutes with 0 failed requests, scale-out from 2 to 4 tasks about 7 minutes after load started, and scale-in back to 2 tasks about 22 minutes after the load stopped. Running cost for the whole system: about $0.22 per hour.
 
 Region: ca-central-1. Everything was built by hand in the console first, so that Phase 4 (Terraform) rebuilds something already understood.
 
@@ -46,21 +46,21 @@ Times are read from consoles to the minute, so they are stated as "about".
 
 ## Cost
 
-Measured in Cost Explorer for one full day with the whole system running (Dec 16, UTC, usage cost at normal prices): **$4.75, about $0.20 per hour.**
+Measured in Cost Explorer for one full day with the whole system running (Dec 16, UTC, usage cost at normal prices): **$5.87, about $0.22 per hour.** The $0.50 Route 53 line is a monthly fee charged once, so it is left out of the hourly figure ($5.37 over 24 hours).
 
 | Item (Cost Explorer service) | Cost for the day |
 |---|---|
-| EC2-Other (holds the two NAT gateways and their data) | $1.96 |
-| Elastic Container Service (Fargate tasks) | $1.04 |
+| EC2-Other (holds the two NAT gateways and their data) | $2.46 |
+| Elastic Container Service (Fargate tasks) | $1.31 |
 | Route 53 (private DNS zone created by Cloud Map; a monthly fee charged once) | $0.50 |
-| Elastic Load Balancing | $0.47 |
-| Relational Database Service | $0.39 |
-| VPC | $0.38 |
+| Elastic Load Balancing | $0.59 |
+| Relational Database Service | $0.51 |
+| VPC | $0.48 |
 | Secrets Manager | $0.01 |
 | ECR, DynamoDB, CloudWatch, S3, SNS, others | $0.00 |
-| **Total** | **$4.75** |
+| **Total** | **$5.87** |
 
-That day the system ran at its normal size (2 tasks per service), apart from the first 17 minutes (scaling back in after the load test) and a few short pipeline deployments. Cost Explorer figures are estimates and can shift slightly. The two NAT gateways are the largest single cost, which is the price of one gateway per Availability Zone.
+That day the system ran at its normal size (2 tasks per service), apart from the first 17 minutes (scaling back in after the load test) and a few short pipeline deployments. Cost Explorer figures are estimates and Cost Explorer revises recent days; these are the figures as read on Dec 18 (line items are rounded, so they add up to $5.86).  The two NAT gateways are the largest single cost, which is the price of one gateway per Availability Zone.
 
 ## Screenshots
 

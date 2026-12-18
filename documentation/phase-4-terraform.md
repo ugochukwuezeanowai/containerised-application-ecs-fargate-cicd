@@ -79,4 +79,4 @@ terraform apply
 terraform output frontend_url
 ```
 
-When finished: `terraform destroy`. The system costs money only while it is up (about $0.20 per hour, see the main README).
+When finished: `terraform destroy`. The system costs money only while it is up (about $0.22 per hour, see the main README).
